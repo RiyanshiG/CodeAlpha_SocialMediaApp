@@ -1,0 +1,42 @@
+{% extends 'social/base.html' %}
+{% block title %}Explore — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:3rem">
+  <div class="page-header">
+    <h1>Explore</h1>
+    <p>Find and follow new people.</p>
+  </div>
+
+  <form action="{% url 'explore' %}" method="get" style="margin-bottom:1.5rem">
+    <input type="text" name="search" class="form-input" placeholder="Search by name or username…" value="{{ search }}" />
+  </form>
+
+  <div class="card">
+    {% for u in users %}
+      <div class="user-row">
+        <a href="{% url 'profile' u.username %}">
+          <img class="avatar avatar-md" src="{{ u.profile.avatar_url }}" alt="{{ u.username }}" />
+        </a>
+        <div class="user-row-info">
+          <a href="{% url 'profile' u.username %}" class="user-row-name">{{ u.first_name|default:u.username }}</a>
+          <div class="user-row-username">@{{ u.username }} · {{ u.profile.followers_count }} follower{{ u.profile.followers_count|pluralize }}</div>
+        </div>
+        <form action="{% url 'follow_toggle' u.username %}" method="post">
+          {% csrf_token %}
+          {% if u.id in following_ids %}
+            <button type="submit" class="btn btn-sm btn-following">Following</button>
+          {% else %}
+            <button type="submit" class="btn btn-sm btn-primary">Follow</button>
+          {% endif %}
+        </form>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>No users found</h3>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

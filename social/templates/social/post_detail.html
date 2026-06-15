@@ -1,0 +1,43 @@
+{% extends 'social/base.html' %}
+{% block title %}Post by {{ post.author.username }} — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:3rem">
+  <div style="padding:1rem 0">
+    <a href="{% url 'feed' %}" class="btn btn-sm btn-outline">← Back to feed</a>
+  </div>
+
+  {% include 'social/_post_card.html' %}
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem">Comments ({{ post.comments_count }})</h3>
+
+    <form action="{% url 'add_comment' post.id %}" method="post" class="comment-form">
+      {% csrf_token %}
+      <img class="avatar avatar-sm" src="{{ user.profile.avatar_url }}" alt="" />
+      {{ comment_form.text }}
+      <input type="hidden" name="next" value="{% url 'post_detail' post.id %}" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+
+    <div style="margin-top:1rem">
+      {% for comment in comments %}
+        <div class="comment">
+          <a href="{% url 'profile' comment.author.username %}">
+            <img class="avatar avatar-sm" src="{{ comment.author.profile.avatar_url }}" alt="" />
+          </a>
+          <div class="comment-bubble">
+            <div class="comment-author">
+              <a href="{% url 'profile' comment.author.username %}">{{ comment.author.first_name|default:comment.author.username }}</a>
+              <span style="color:var(--muted);font-weight:400"> · {{ comment.created_at|timesince }} ago</span>
+            </div>
+            <div class="comment-text">{{ comment.text }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <p style="font-size:.85rem;color:var(--muted);text-align:center;padding:1rem 0">No comments yet. Be the first!</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

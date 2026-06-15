@@ -1,0 +1,81 @@
+{% extends 'social/base.html' %}
+{% block title %}Feed — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container-wide" style="padding-bottom:3rem">
+  <div class="feed-layout">
+    <div>
+      <!-- Composer -->
+      <div class="composer">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="composer-header">
+            <img class="avatar avatar-sm" src="{{ user.profile.avatar_url }}" alt="" />
+            <div style="flex:1">
+              {{ form.content }}
+              {% if form.content.errors %}<div style="color:var(--danger);font-size:.8rem;margin-top:.3rem">{{ form.content.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="composer-footer">
+            <label style="font-size:.85rem;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:.4rem">
+              📷 Add photo
+              {{ form.image }}
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">Post</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Posts -->
+      {% if page_obj %}
+        {% for post in page_obj %}
+          {% include 'social/_post_card.html' %}
+        {% endfor %}
+
+        {% if page_obj.paginator.num_pages > 1 %}
+          <div style="display:flex;gap:.5rem;justify-content:center;margin-top:1.5rem">
+            {% for num in page_obj.paginator.page_range %}
+              <a href="?page={{ num }}" class="btn btn-sm {% if page_obj.number == num %}btn-primary{% else %}btn-outline{% endif %}">{{ num }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">📝</div>
+          <h3>No posts yet</h3>
+          <p>Be the first to share something!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="suggestions-card">
+        <h3>Suggested for you</h3>
+        {% for su in suggested %}
+          <div class="user-row">
+            <a href="{% url 'profile' su.username %}">
+              <img class="avatar avatar-sm" src="{{ su.profile.avatar_url }}" alt="{{ su.username }}" />
+            </a>
+            <div class="user-row-info">
+              <a href="{% url 'profile' su.username %}" class="user-row-name">{{ su.first_name|default:su.username }}</a>
+              <div class="user-row-username">@{{ su.username }}</div>
+            </div>
+            <form action="{% url 'follow_toggle' su.username %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline">Follow</button>
+            </form>
+          </div>
+        {% empty %}
+          <p style="font-size:.85rem;color:var(--muted)">No suggestions right now.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  textarea[name="content"] { border: none !important; box-shadow: none !important; }
+  input[type="file"] { font-size: .8rem; max-width: 160px; }
+</style>
+{% endblock %}

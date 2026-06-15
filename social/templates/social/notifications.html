@@ -1,0 +1,31 @@
+{% extends 'social/base.html' %}
+{% block title %}Notifications — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:3rem">
+  <div class="page-header"><h1>Notifications</h1></div>
+
+  <div class="card">
+    {% for n in notifications %}
+      <div class="notif-item">
+        <a href="{% url 'profile' n.sender.username %}">
+          <img class="avatar avatar-sm" src="{{ n.sender.profile.avatar_url }}" alt="" />
+        </a>
+        <div style="flex:1">
+          <div class="notif-text">{{ n.message }}</div>
+          <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+        </div>
+        {% if n.post %}
+          <a href="{% url 'post_detail' n.post.id %}" class="btn btn-sm btn-outline">View</a>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="icon">🔔</div>
+        <h3>No notifications yet</h3>
+        <p>Likes, comments, and new followers will show up here.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

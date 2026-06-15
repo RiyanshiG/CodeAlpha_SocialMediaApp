@@ -1,0 +1,40 @@
+{% extends 'social/base.html' %}
+{% block title %}Edit profile — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:3rem">
+  <div class="page-header"><h1>Edit profile</h1></div>
+
+  <div class="card" style="max-width:480px">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <img class="avatar avatar-lg" src="{{ user.profile.avatar_url }}" alt="" style="margin:0 auto" />
+    </div>
+
+    {% for field in form %}
+      {% if field.errors %}
+        <div style="background:#FEE2E2;color:#991B1B;padding:.75rem 1rem;border-radius:8px;font-size:.875rem;margin-bottom:1rem">{{ field.errors.0 }}</div>
+      {% endif %}
+    {% endfor %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        {{ form.name }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        {{ form.bio }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Profile picture</label>
+        {{ form.avatar }}
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Save changes</button>
+        <a href="{% url 'profile' user.username %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'social/base.html' %}
+{% block title %}{{ profile_user.first_name|default:profile_user.username }} (@{{ profile_user.username }}) — SocialHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:3rem">
+  <div class="profile-header">
+    <img class="avatar avatar-lg" src="{{ profile_user.profile.avatar_url }}" alt="{{ profile_user.username }}" />
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <h2>{{ profile_user.first_name|default:profile_user.username }}</h2>
+        {% if profile_user == user %}
+          <a href="{% url 'edit_profile' %}" class="btn btn-sm btn-outline">Edit profile</a>
+        {% else %}
+          <form action="{% url 'follow_toggle' profile_user.username %}" method="post">
+            {% csrf_token %}
+            {% if is_following %}
+              <button type="submit" class="btn btn-sm btn-following">Following</button>
+            {% else %}
+              <button type="submit" class="btn btn-sm btn-primary">Follow</button>
+            {% endif %}
+          </form>
+        {% endif %}
+      </div>
+      <div style="color:var(--muted);font-size:.9rem">@{{ profile_user.username }}</div>
+      {% if profile_user.profile.bio %}
+        <p class="profile-bio">{{ profile_user.profile.bio }}</p>
+      {% endif %}
+      <div class="profile-stats">
+        <div class="profile-stat"><strong>{{ profile_user.profile.posts_count }}</strong> Posts</div>
+        <div class="profile-stat"><strong>{{ profile_user.profile.followers_count }}</strong> Followers</div>
+        <div class="profile-stat"><strong>{{ profile_user.profile.following_count }}</strong> Following</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-bottom:1rem">Posts</h3>
+  {% if posts %}
+    {% for post in posts %}
+      {% include 'social/_post_card.html' %}
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📝</div>
+      <h3>No posts yet</h3>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
